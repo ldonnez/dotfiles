@@ -131,9 +131,6 @@ alias pg_restore="pg_restore -U postgres -h localhost -p 5432"
 # SHELL
 export SHELL=/bin/zsh
 
-# TERM
-export TERM=xterm-256color
-
 # Neovim as EDITOR and PAGER for man and git
 if command -v nvim &>/dev/null; then
   export EDITOR=nvim
