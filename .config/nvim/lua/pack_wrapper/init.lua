@@ -2,42 +2,26 @@ local M = {}
 
 local augroup = vim.api.nvim_create_augroup("PackLazy", { clear = true })
 
+---@alias pack.spec string|vim.pack.Spec
+
 ---@class pack.keymap
 ---@field [1] string|string[]
 ---@field [2] string
 ---@field [3] string|function
----@field [4]? vim.keymap.set.Opts?
+---@field [4]? vim.keymap.set.Opts
 
 ---@class pack.plugin
----@field [1] (string|vim.pack.Spec|(string|vim.pack.Spec)[])[]
+---@field [1] pack.spec[]
 ---@field events? vim.api.keyset.events[]
 ---@field filetypes? string[]
 ---@field commands? string[]
 ---@field keymaps? pack.keymap[]
----@field init? function
----@field setup? function
+---@field init? fun()
+---@field setup? fun()
 
--- Flatten nested spec lists into a single list.
----@param specs (string|vim.pack.Spec|(string|vim.pack.Spec)[])[]
----@return (string|vim.pack.Spec)[]
-local function normalize(specs)
-  local out = {}
-
-  for _, spec in ipairs(specs) do
-    -- nested list of specs
-    if type(spec) == "table" and not spec.src and not spec[1] then
-      vim.list_extend(out, normalize(spec))
-    else
-      table.insert(out, spec)
-    end
-  end
-
-  return out
-end
-
--- Add plugin specs to pack and run setup if provided.
----@param specs (string|vim.pack.Spec)[]
----@param setup? function
+-- Add plugin specs and run setup after they are available. vim.pack resolves pkg.json dependencies.
+---@param specs pack.spec[]
+---@param setup? fun()
 local function load(specs, setup)
   vim.pack.add(specs)
 
@@ -48,7 +32,7 @@ end
 
 -- Load the plugin once when any of the given events fire.
 ---@param events vim.api.keyset.events[]
----@param fn function
+---@param fn fun()
 local function on_events(events, fn)
   vim.api.nvim_create_autocmd(events, {
     group = augroup,
@@ -59,7 +43,7 @@ end
 
 -- Load the plugin once on first match of any of the given filetypes.
 ---@param filetypes string[]
----@param fn function
+---@param fn fun()
 local function on_filetypes(filetypes, fn)
   vim.api.nvim_create_autocmd("FileType", {
     group = augroup,
@@ -71,17 +55,24 @@ end
 
 -- Create user commands that load the plugin on first invocation, then re-run the original command.
 ---@param commands string[]
----@param fn function
+---@param fn fun()
 local function on_commands(commands, fn)
   for _, cmd in ipairs(commands) do
-    vim.api.nvim_create_user_command(cmd, function(args)
-      for _, c in ipairs(commands) do
-        pcall(vim.api.nvim_del_user_command, c)
+    local command = cmd
+
+    vim.api.nvim_create_user_command(command, function(args)
+      for _, name in ipairs(commands) do
+        vim.api.nvim_del_user_command(name)
       end
 
       fn()
 
-      vim.cmd(cmd .. " " .. args.args)
+      vim.api.nvim_cmd({
+        cmd = command,
+        args = args.fargs,
+        bang = args.bang,
+        mods = args.smods,
+      }, {})
     end, { nargs = "*", bang = true })
   end
 end
@@ -89,27 +80,17 @@ end
 -- Set a single keymap, handling both function- and command-string RHS.
 ---@param km pack.keymap
 local function set_keymap(km)
-  local mode = km[1] or "n"
-  local lhs = km[2]
-  local rhs = km[3]
-  local opts = km[4] or {}
+  local mode, lhs, rhs, opts = km[1], km[2], km[3], km[4] or {}
 
-  if type(rhs) == "function" then
-    vim.keymap.set(mode, lhs, rhs, opts)
-  else
-    vim.keymap.set(mode, lhs, ":" .. rhs .. "<CR>", opts)
-  end
+  vim.keymap.set(mode, lhs, type(rhs) == "function" and rhs or ":" .. rhs .. "<CR>", opts)
 end
 
 -- Create lazy-loading keymaps. The first invocation loads the plugin and replaces all keymaps with their direct mappings.
 ---@param keymaps pack.keymap[]
----@param fn function
+---@param fn fun()
 local function on_keymaps(keymaps, fn)
   for _, km in ipairs(keymaps) do
-    local mode = km[1] or "n"
-    local lhs = km[2]
-    local rhs = km[3]
-    local opts = km[4] or {}
+    local mode, lhs, rhs, opts = km[1], km[2], km[3], km[4] or {}
 
     vim.keymap.set(mode, lhs, function()
       fn()
@@ -131,8 +112,6 @@ end
 ---@param plugin pack.plugin
 local function register(plugin)
   local done = false
-  local specs = normalize(plugin[1])
-
   -- runs immediately during startup
   if plugin.init then
     plugin.init()
@@ -144,7 +123,7 @@ local function register(plugin)
     end
 
     done = true
-    load(specs, plugin.setup)
+    load(plugin[1], plugin.setup)
   end
 
   if plugin.events then
@@ -176,6 +155,7 @@ end
 --     keymaps = { { "n", "<leader>x", "Cmd", { desc = "..." } } },
 --     setup = function() require("repo").setup({}) end,
 --   })
+---@param ... pack.plugin
 function M.load(...)
   for _, plugin in ipairs({ ... }) do
     register(plugin)
