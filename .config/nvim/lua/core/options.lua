@@ -20,16 +20,11 @@ o.splitbelow = true
 o.splitright = true
 o.list = true
 o.winwidth = 79
----@diagnostic disable-next-line: assign-type-mismatch, missing-fields
-opt.listchars = { tab = ">.", trail = "~", extends = ">", precedes = "<", nbsp = "␣" }
----@diagnostic disable-next-line: assign-type-mismatch, missing-fields
 o.diffopt = "hiddenoff"
 o.showmatch = true
 o.showmode = false
 o.updatetime = 300
 o.shortmess = "aT"
----@diagnostic disable-next-line: assign-type-mismatch, missing-fields
-opt.wildignore = { "*/tmp/*", "*.so", "*.swp", "*.zip", "*.jpg", "*.png", ".git/*", "node_modules/*" }
 o.cursorline = true
 o.conceallevel = 2
 o.foldmethod = "expr"
@@ -37,22 +32,28 @@ o.foldexpr = vim.treesitter.foldexpr
 o.foldlevelstart = 20
 o.foldtext = ""
 o.foldcolumn = "auto:1"
----@diagnostic disable-next-line: assign-type-mismatch, missing-fields
-opt.fillchars = {
-  fold = " ",
-  foldinner = " ",
-  foldsep = " ",
-}
 o.undofile = true
 o.backup = true
 o.writebackup = true
 o.backupdir = state_dir .. "/backup//"
 o.directory = state_dir .. "/swap//"
 o.undodir = state_dir .. "/undo//"
----@diagnostic disable-next-line: assign-type-mismatch, missing-fields
-opt.completeopt = { "menu", "menuone", "noselect", "preview" }
 o.sessionoptions = "blank,buffers,curdir,folds,help,tabpages,winsize,winpos,terminal,localoptions"
 o.timeoutlen = 300
 o.winborder = "rounded"
+
+-- nvim options that accept a table. We have to disable type check on these lines until neovim upstream updates to the correct typings.
+---@diagnostic disable-next-line: assign-type-mismatch, missing-fields
+opt.listchars = { tab = ">.", trail = "~", extends = ">", precedes = "<", nbsp = "␣" }
+---@diagnostic disable-next-line: assign-type-mismatch, missing-fields
+opt.fillchars = {
+  fold = " ",
+  foldinner = " ",
+  foldsep = " ",
+}
+---@diagnostic disable-next-line: assign-type-mismatch, missing-fields
+opt.completeopt = { "menu", "menuone", "noselect", "preview" }
+---@diagnostic disable-next-line: assign-type-mismatch, missing-fields
+opt.wildignore = { "*/tmp/*", "*.so", "*.swp", "*.zip", "*.jpg", "*.png", ".git/*", "node_modules/*" }
 ---@diagnostic disable-next-line: assign-type-mismatch, missing-fields
 opt.clipboard = { "unnamed", "unnamedplus" }
