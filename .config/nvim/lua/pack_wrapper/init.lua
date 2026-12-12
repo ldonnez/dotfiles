@@ -69,7 +69,8 @@ local function on_commands(commands, fn)
 
       vim.api.nvim_cmd({
         cmd = command,
-        args = args.fargs,
+        -- Fugitive's :G/:Git commands accept one optional argument containing the full Git command.
+        args = args.args ~= "" and { args.args } or {},
         bang = args.bang,
         mods = args.smods,
       }, {})
