@@ -523,9 +523,9 @@ pack.load({
   { "https://github.com/sindrets/diffview.nvim" },
   commands = { "DiffviewOpen", "DiffviewFileHistory" },
   keymaps = {
-    { "n", "<leader>dvo", "DiffviewOpen <CR>", { desc = "Open diff view" } },
-    { "n", "<leader>dvf", "DiffviewFileHistory % <CR>", { desc = "Current file history" } },
-    { "n", "<leader>dvb", "DiffviewFileHistory <CR>", { desc = "Branch history" } },
+    { "n", "<leader>dvo", "DiffviewOpen", { desc = "Open diff view" } },
+    { "n", "<leader>dvf", "DiffviewFileHistory %", { desc = "Current file history" } },
+    { "n", "<leader>dvb", "DiffviewFileHistory", { desc = "Branch history" } },
     { "n", "<leader>dvc", "DiffviewClose", { desc = "Close" } },
   },
 })
