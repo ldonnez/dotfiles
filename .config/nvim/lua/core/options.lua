@@ -1,4 +1,4 @@
--- enable new ui
+-- Enable the experimental UI2 message and command-line UI.
 require("vim._core.ui2").enable()
 
 local opt = vim.opt
@@ -11,7 +11,7 @@ g.loaded_ruby_provider = 0
 g.loaded_node_provider = 0
 
 opt.number = true
-opt.path = "+=**"
+opt.path:append("**")
 opt.expandtab = true
 opt.tabstop = 2
 opt.shiftwidth = 2
@@ -19,7 +19,7 @@ opt.splitbelow = true
 opt.splitright = true
 opt.list = true
 opt.winwidth = 79
-opt.listchars = { ["tab"] = ">.", ["trail"] = "~", ["extends"] = ">", ["precedes"] = "<", ["nbsp"] = "␣" }
+opt.listchars = { tab = ">.", trail = "~", extends = ">", precedes = "<", nbsp = "␣" }
 opt.diffopt = "hiddenoff"
 opt.showmatch = true
 opt.showmode = false
@@ -29,7 +29,7 @@ opt.wildignore = { "*/tmp/*", "*.so", "*.swp", "*.zip", "*.jpg", "*.png", ".git/
 opt.cursorline = true
 opt.conceallevel = 2
 opt.foldmethod = "expr"
-opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+opt.foldexpr = vim.treesitter.foldexpr
 opt.foldlevelstart = 20
 opt.foldtext = ""
 opt.foldcolumn = "auto:1"
