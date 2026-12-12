@@ -3,12 +3,12 @@ local keymap = vim.keymap
 
 g.mapleader = ","
 
-keymap.set("i", "jj", "<esc>", { silent = true, desc = "Remap esc" })
-keymap.set("n", "j", "gj", { silent = true, desc = "Remap esc" })
-keymap.set("n", "k", "gk", { silent = true, desc = "Remap esc" })
+keymap.set("i", "jj", "<esc>", { silent = true, desc = "Remap escape" })
+keymap.set("n", "j", "gj", { silent = true, desc = "Move down by display line" })
+keymap.set("n", "k", "gk", { silent = true, desc = "Move up by display line" })
 
-keymap.set("n", "<S-l>", ":bnext<CR>", { silent = true, desc = "Go to previous buffer" })
-keymap.set("n", "<S-h>", ":bprevious<CR>", { silent = true, desc = "Go to next buffer" })
+keymap.set("n", "<S-l>", ":bnext<CR>", { silent = true, desc = "Next buffer" })
+keymap.set("n", "<S-h>", ":bprevious<CR>", { silent = true, desc = "Previous buffer" })
 
 keymap.set("n", "<leader>y", function()
   local path = vim.fn.expand("%")
@@ -33,5 +33,5 @@ keymap.set(
   "v",
   "*",
   [[y/\V<C-R>=escape(@",'/\')<CR><CR>]],
-  { silent = true, desc = "Find other occurances of visualy selected" }
+  { silent = true, desc = "Find other occurrences of visually selected text" }
 )
