@@ -172,7 +172,7 @@ pack.load({
     require("fzf-lua").register_ui_select(function(_, items)
       return {
         winopts = {
-          height = math.floor(math.min(vim.o.lines * 0.4, #items + 2) + 0.5),
+          height = math.floor(math.min(vim.o.lines * 0.4, #items + 4)),
           width = 0.5,
           relative = "cursor",
           row = 1,
